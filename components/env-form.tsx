@@ -3,22 +3,27 @@
 import { useRef, useState } from "react";
 import { CheckIcon, CopyIcon, FileUpIcon } from "lucide-react";
 import { saveProjectEnvAction } from "@/app/actions/projects";
-import { ActionForm } from "@/components/action-form";
+import { ActionForm, SubmitButton } from "@/components/action-form";
 import { copyText } from "@/components/copy-button";
+import { useProjectProgress } from "@/components/project-progress";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { toastError } from "@/components/error-toast";
+import { getProjectControlState } from "@/lib/project-controls";
 
 export function EnvForm({
   id,
   initialText,
-  busy,
 }: {
   id: string;
   initialText: string;
-  busy: boolean;
 }) {
+  const snap = useProjectProgress();
+  const controls = getProjectControlState({
+    status: snap.status,
+    containers: snap.containers,
+  });
   const textRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [copied, setCopied] = useState(false);
@@ -32,7 +37,7 @@ export function EnvForm({
         defaultValue={initialText}
         placeholder={"DATABASE_URL=postgres://…\nTOKEN="}
         spellCheck={false}
-        disabled={busy}
+        disabled={controls.envEditDisabled}
         rows={10}
         className="field-sizing-fixed min-h-48 max-h-[28rem] resize-y overflow-auto font-mono text-sm"
       />
@@ -60,7 +65,7 @@ export function EnvForm({
           <Button
             type="button"
             variant="ghost"
-            disabled={busy}
+            disabled={controls.envEditDisabled}
             onClick={() => fileRef.current?.click()}
           >
             <FileUpIcon />
@@ -69,7 +74,6 @@ export function EnvForm({
           <Button
             type="button"
             variant="ghost"
-            disabled={busy}
             onClick={async () => {
               const text = textRef.current?.value ?? "";
               if (!text.trim()) {
@@ -91,9 +95,9 @@ export function EnvForm({
             {copied ? "已复制" : "复制"}
           </Button>
         </div>
-        <Button type="submit" disabled={busy}>
+        <SubmitButton disabled={controls.envEditDisabled}>
           保存
-        </Button>
+        </SubmitButton>
       </div>
     </ActionForm>
   );

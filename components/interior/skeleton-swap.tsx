@@ -3,12 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-const CROSSFADE = {
-  type: "spring",
-  stiffness: 260,
-  damping: 34,
-  mass: 0.8,
-} as const;
+const CROSSFADE = { duration: 0.16, ease: "easeOut" } as const;
 
 const WIDTHS = [100, 93, 97, 88, 95, 91] as const;
 
@@ -28,7 +23,7 @@ export function useSkeletonSwap({
   delay = 120,
   minVisible = 380,
 }: UseSkeletonSwapOptions) {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(!ready && delay === 0);
   const shownAt = useRef(0);
 
   useEffect(() => {
@@ -105,10 +100,9 @@ export function SkeletonSwap({
       ref={shell}
       aria-busy={!ready}
       aria-label={label}
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={scrollable ? 0 : undefined}
       style={{ height: box }}
-      className={`relative grid overflow-y-auto overscroll-contain text-stone-700 dark:text-stone-200 ${className}`}
+      className={`relative grid overflow-y-auto overscroll-contain text-foreground ${className}`}
     >
       <motion.div
         ref={body}
@@ -119,8 +113,6 @@ export function SkeletonSwap({
             ? { opacity: showSkeleton ? 0 : 1 }
             : {
                 opacity: showSkeleton ? 0 : 1,
-                scale: showSkeleton ? 0.99 : 1,
-                filter: showSkeleton ? "blur(4px)" : "blur(0px)",
               }
         }
         transition={reduced ? { duration: 0 } : CROSSFADE}
@@ -140,7 +132,7 @@ export function SkeletonSwap({
             className="pointer-events-none col-start-1 row-start-1 w-full self-start"
             initial={reduced ? { opacity: 1 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, filter: "blur(3px)" }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0 }}
             transition={reduced ? { duration: 0 } : CROSSFADE}
           >
             {skeleton ?? (

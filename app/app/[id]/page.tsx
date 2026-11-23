@@ -1,11 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  deleteProjectAction,
-  deployProjectAction,
-  stopProjectAction,
-} from "@/app/actions/projects";
-import { ActionForm } from "@/components/action-form";
+import { DeleteProjectForm } from "@/components/delete-project-form";
+import { ProjectActions } from "@/components/project-actions";
 import { EnvForm } from "@/components/env-form";
 import { ErrorToast } from "@/components/error-toast";
 import { ContainerLogs } from "@/components/container-logs";
@@ -14,12 +10,8 @@ import { DeployTicker } from "@/components/deploy-ticker";
 import { LiveStatus } from "@/components/live-status";
 import { ProjectProgressProvider } from "@/components/project-progress";
 import { CopyButton } from "@/components/copy-button";
-import { CopyLink } from "@/components/copy-link";
 import { RepoCard } from "@/components/repo-card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { ProjectBranches } from "@/components/project-branches";
-import { SquareIcon } from "lucide-react";
 import { isAdmin } from "@/lib/auth";
 import { readConfig } from "@/lib/config";
 import { listDeploys } from "@/lib/db/deploys";
@@ -95,45 +87,11 @@ export default async function ProjectPage({
             iconUrl={iconUrl}
             titleAs="h1"
             gitUrl
-            trailing={
-              <div className="flex shrink-0 flex-wrap items-center gap-2">
-                <ActionForm action={deployProjectAction}>
-                  <input type="hidden" name="id" value={project.id} />
-                  <Button type="submit" disabled={busy}>
-                    拉取并部署
-                  </Button>
-                </ActionForm>
-                <ActionForm action={stopProjectAction}>
-                  <input type="hidden" name="id" value={project.id} />
-                  <Button
-                    type="submit"
-                    size="icon"
-                    variant="ghost"
-                    title={
-                      project.status === "cloning"
-                        ? "停止克隆"
-                        : project.status === "building"
-                          ? "取消部署"
-                          : "停止"
-                    }
-                    aria-label={
-                      project.status === "cloning"
-                        ? "停止克隆"
-                        : project.status === "building"
-                          ? "取消部署"
-                          : "停止"
-                    }
-                  >
-                    <SquareIcon />
-                  </Button>
-                </ActionForm>
-                <CopyLink path={href} label="复制维护链接" icon />
-              </div>
-            }
+            trailing={<ProjectActions id={project.id} href={href} />}
             footer={
               <>
           <ErrorToast id={project.id} message={project.last_error} />
-          <ProjectBranches key={`${project.id}:${project.branch}`} id={project.id} branch={project.branch} busy={busy} />
+          <ProjectBranches key={`${project.id}:${project.branch}`} id={project.id} branch={project.branch} />
               </>
             }
           />
@@ -155,7 +113,6 @@ export default async function ProjectPage({
             key={project.updated_at}
             id={project.id}
             initialText={dumpDotenv(loadProjectEnv(project.slug, project.env_vars))}
-            busy={busy}
           />
         </section>
 
@@ -166,7 +123,7 @@ export default async function ProjectPage({
           </div>
         </section>
 
-        <section className="rounded-lg border border-destructive/40 bg-destructive/5 p-5">
+        <section className="project-danger">
           <h2 className="text-sm font-medium text-destructive">删除项目</h2>
           <p className="mt-2 text-sm leading-7 text-destructive/80">
             会停掉并删除该项目的容器、数据卷和网络，再删除 REPOS_DIR 下的仓库目录。外部网络不会动。输入{" "}
@@ -175,13 +132,7 @@ export default async function ProjectPage({
             </CopyButton>{" "}
             确认。
           </p>
-          <ActionForm action={deleteProjectAction} className="mt-3 flex gap-3">
-            <input type="hidden" name="id" value={project.id} />
-            <Input name="confirm" placeholder={project.slug} required />
-            <Button type="submit" variant="destructive">
-              删除
-            </Button>
-          </ActionForm>
+          <DeleteProjectForm id={project.id} slug={project.slug} />
         </section>
         </div>
       </main>

@@ -8,7 +8,8 @@
 
 - 对外服务写 `traefik.enable=true`，并加入外部网络 `dokploy-network`。
 - `traefik.docker.network=dokploy-network`。
-- 域名写在 `Host(\`域名\`)` 里。HTTPS 是必配：写域名时同时写 `websecure`、`tls=true` 和 `tls.certresolver=letsencrypt`。只开 HTTP、不申请证书的写法不符合约定。
+- **域名规范**：域名统一使用二级/子域名规则：`xxx.app.shennong.cc`（例如 `myapp.app.shennong.cc`），写在 `Host(`xxx.app.shennong.cc`)` 里。
+- **HTTPS 是必配**：写域名时同时写 `websecure`、`tls=true` 和 `tls.certresolver=letsencrypt`。只开 HTTP、不申请证书的写法不符合约定。
 - `loadbalancer.server.port` 等于容器里进程监听的端口。用 `expose` 声明这个端口，不要映射宿主机端口。
 - 数据库、采集进程这类不对外的服务写 `traefik.enable=false`。
 - `restart: unless-stopped`。需要构建时，`build.context` 是仓库根目录，`dockerfile` 是 `Dockerfile`。
@@ -53,15 +54,15 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=dokploy-network
-      - traefik.http.routers.myapp-http.rule=Host(`app.example.com`)
+      - traefik.http.routers.myapp-http.rule=Host(`myapp.app.shennong.cc`)
       - traefik.http.routers.myapp-http.entrypoints=web
       - traefik.http.routers.myapp-http.middlewares=redirect-to-https@file
       - traefik.http.routers.myapp-http.service=myapp
-      - traefik.http.routers.myapp.rule=Host(`app.example.com`)
+      - traefik.http.routers.myapp.rule=Host(`myapp.app.shennong.cc`)
       - traefik.http.routers.myapp.entrypoints=websecure
       - traefik.http.routers.myapp.tls=true
       - traefik.http.routers.myapp.tls.certresolver=letsencrypt
-      - traefik.http.routers.myapp.tls.domains[0].main=app.example.com
+      - traefik.http.routers.myapp.tls.domains[0].main=myapp.app.shennong.cc
       - traefik.http.services.myapp.loadbalancer.server.port=3000
     networks:
       - default
@@ -112,7 +113,7 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=dokploy-network
-      - traefik.http.routers.myapp.rule=Host(`app.example.com`)
+      - traefik.http.routers.myapp.rule=Host(`myapp.app.shennong.cc`)
       - traefik.http.routers.myapp.entrypoints=web,websecure
       - traefik.http.routers.myapp.tls=true
       - traefik.http.routers.myapp.tls.certresolver=letsencrypt
@@ -148,7 +149,7 @@ networks:
 ## 上线前核对
 
 1. 文件在仓库根目录，文件名是 `docker-compose.deploy.yml` 或 `docker-compose.deploy.yaml`。
-2. 对外服务的镜像名就是面板标题，`Host` 就是面板上的域名。同一个路由已经配了 HTTPS：入口含 `websecure`，`tls=true`，证书解析器是 `letsencrypt`。
+2. 对外服务的镜像名就是面板标题，`Host` 必须配置为 `xxx.app.shennong.cc` 格式（如 `myapp.app.shennong.cc`）。同一个路由已经配了 HTTPS：入口含 `websecure`，`tls=true`，证书解析器是 `letsencrypt`。
 3. 网络是外部网络 `dokploy-network`，标签里的 `traefik.docker.network` 也是这个名字。
 4. 需要单独环境变量文件时写 `env_file: .env.local`。不写时，变量放在 `${VAR}` 里，由 `.env` 提供。
 5. `loadbalancer.server.port` 等于容器内监听端口。

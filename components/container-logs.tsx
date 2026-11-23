@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { isLiveBusy, useProjectProgress } from "@/components/project-progress";
 
 const TAILS = [50, 100, 200];
 
@@ -12,6 +13,8 @@ export function ContainerLogs({
   id: string;
   services: string[];
 }) {
+  const snap = useProjectProgress();
+  const canStream = snap.status === "running" || snap.containers.length > 0;
   const [service, setService] = useState("");
   const [tail, setTail] = useState(100);
   const [paused, setPaused] = useState(false);
@@ -20,6 +23,10 @@ export function ContainerLogs({
   const box = useRef<HTMLPreElement>(null);
 
   useEffect(() => {
+    if (!canStream) {
+      setStatus(isLiveBusy(snap.status) ? "部署中" : "未运行");
+      return;
+    }
     setLines([]);
     setStatus("连接中…");
     const params = new URLSearchParams({ tail: String(tail) });
@@ -41,7 +48,7 @@ export function ContainerLogs({
     };
     source.onerror = () => setStatus("重连中…");
     return () => source.close();
-  }, [id, service, tail]);
+  }, [id, service, tail, canStream, snap.status]);
 
   useEffect(() => {
     if (paused) return;
@@ -52,7 +59,7 @@ export function ContainerLogs({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-3 text-xs">
-        <span className="text-[var(--mute)]">{status}</span>
+        <span className="text-[var(--mute)]">{!canStream ? (isLiveBusy(snap.status) ? "部署中" : "未运行") : status}</span>
         <label className="flex items-center gap-2 text-[var(--mute)]">
           服务
           <NativeSelect
@@ -82,12 +89,23 @@ export function ContainerLogs({
             ))}
           </NativeSelect>
         </label>
-        <button type="button" className="ghost" onClick={() => setPaused((v) => !v)}>
+        <button
+          type="button"
+          className="ghost"
+          disabled={!canStream}
+          onClick={() => setPaused((v) => !v)}
+        >
           {paused ? "继续滚动" : "暂停"}
         </button>
       </div>
       <pre ref={box} className="log-pane log-pane-live">
-        {lines.length ? lines.join("\n") : "等待容器输出…"}
+        {lines.length
+          ? lines.join("\n")
+          : canStream
+            ? "等待容器输出…"
+            : isLiveBusy(snap.status)
+              ? "正在部署，完成后显示容器日志…"
+              : "容器未运行。"}
       </pre>
     </div>
   );

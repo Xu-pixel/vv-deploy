@@ -1,6 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, type ComponentProps } from "react";
+import { useFormStatus } from "react-dom";
+import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { toastError } from "./error-toast";
 
@@ -40,4 +42,12 @@ export function ActionForm({
       {children}
     </form>
   );
+}
+
+export function SubmitButton({
+  disabled,
+  ...props
+}: ComponentProps<typeof Button>) {
+  const { pending } = useFormStatus();
+  return <Button type="submit" disabled={Boolean(disabled) || pending} {...props} />;
 }

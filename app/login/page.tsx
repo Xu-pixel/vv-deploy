@@ -1,3 +1,4 @@
+import { Brand } from "@/components/brand";
 import { redirect } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { Button } from "@/components/ui/button";
@@ -12,19 +13,19 @@ export default async function LoginPage() {
 
   return (
     <main className="auth-page mx-auto flex min-h-full w-full max-w-md flex-col justify-center px-6 py-24">
-      <p className="brand">vv<span className="brand-mark">[.]</span><span className="brand-suffix">deploy</span></p>
-      <h1 className="mt-4 text-3xl tracking-tight">欢迎回来</h1>
-      <p className="mt-3 text-sm text-muted-foreground">输入管理员密钥，进入部署工作台。</p>
+      <p className="brand"><Brand /></p>
+      <h1 className="mt-4 text-3xl tracking-tight">登录部署控制台</h1>
+      <p className="mt-3 text-sm text-muted-foreground">使用管理员密钥管理仓库和部署</p>
       <ActionForm action={loginAction} className="mt-10 flex flex-col gap-4">
         <Input
           aria-label="管理员密钥"
           name="key"
           type="password"
           autoComplete="current-password"
-          placeholder="Admin 密钥"
+          placeholder="管理员密钥"
           required
         />
-        <Button type="submit">进入</Button>
+        <Button type="submit">登录</Button>
       </ActionForm>
     </main>
   );

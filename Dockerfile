@@ -20,7 +20,8 @@ RUN bun --bun next build
 FROM bun AS runner
 WORKDIR /app
 
-RUN apt-get update \
+RUN sed -i "s|http://deb.debian.org|http://mirrors.aliyun.com|g; s|http://security.debian.org|http://mirrors.aliyun.com|g" /etc/apt/sources.list /etc/apt/sources.list.d/debian.sources 2>/dev/null || true \
+  && apt-get update \
   && apt-get install -y --no-install-recommends git openssh-client ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 
@@ -35,6 +36,7 @@ ENV HOSTNAME=0.0.0.0
 COPY --from=builder --chown=bun:bun /app/.next/standalone ./
 COPY --from=builder --chown=bun:bun /app/.next/static ./.next/static
 COPY --from=builder --chown=bun:bun /app/public ./public
+COPY --from=builder --chown=bun:bun /app/docs ./docs
 COPY --from=builder --chown=bun:bun /app/scripts ./scripts
 COPY --from=builder --chown=bun:bun /app/db ./db
 COPY --from=builder --chown=bun:bun /app/lib ./lib

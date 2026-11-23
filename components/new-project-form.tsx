@@ -49,7 +49,7 @@ export function NewProjectForm({ credentials, loading = false }: { credentials: 
         </NativeSelect>
       ) : (
         <p className="text-sm text-[var(--mute)]">
-          先检索远程分支，或直接接入（默认分支）。本地已有仓库时只拉取，不重新克隆。
+          可先查询分支，或直接使用默认分支接入。已有仓库将拉取更新。
         </p>
       )}
       <div className="flex flex-wrap gap-3">
@@ -74,9 +74,9 @@ export function NewProjectForm({ credentials, loading = false }: { credentials: 
             setPicked(result.defaultBranch ?? result.branches[0] ?? "");
           }}
         >
-          {peeking ? "检索中…" : "检索分支"}
+          {peeking ? "查询中…" : "查询分支"}
         </Button>
-        <Button type="submit" disabled={loading}>克隆</Button>
+        <Button type="submit" disabled={loading}>接入仓库</Button>
       </div>
     </ActionForm>
   );

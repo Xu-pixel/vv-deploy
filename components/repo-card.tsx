@@ -46,7 +46,7 @@ export function RepoCard({
 
   return (
     <>
-      <div className="flex items-start justify-between gap-3">
+      <div className="repo-heading">
         <div className="flex min-w-0 items-center gap-3">
           {iconUrl ? (
             <img
@@ -58,12 +58,13 @@ export function RepoCard({
                   : "size-8 shrink-0 rounded-md object-contain"
               }
             />
-          ) : null}
+          ) : titleAs === "h2" ? <span className="repo-avatar"><GitBranchIcon className="size-4" aria-hidden="true" /></span> : null}
           <Title
+            title={face.title}
             className={
               titleAs === "h1"
                 ? "min-w-0 truncate text-3xl leading-tight tracking-tight"
-                : "min-w-0 truncate text-lg leading-tight tracking-tight"
+                : "min-w-0 truncate text-base leading-6"
             }
           >
             {face.title}
@@ -78,7 +79,7 @@ export function RepoCard({
             : "mt-2 flex items-center gap-1.5 font-mono text-xs text-[var(--mute)]"
         }
       >
-        <GlobeIcon className="size-3.5 shrink-0" />
+        <GlobeIcon className="size-4 shrink-0" />
         {hostInner}
       </p>
       {gitUrl ? (
@@ -86,12 +87,12 @@ export function RepoCard({
       ) : null}
       <div className="mt-4 flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--line)] bg-[var(--card)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--ink)]">
-            <GitBranchIcon className="size-3" />
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--line)] bg-[var(--card)] px-1.5 py-0.5 font-mono text-xs text-[var(--ink)]">
+            <GitBranchIcon className="size-4" />
             {face.branch}
           </span>
           <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-[var(--mute)]">
-            <GitCommitHorizontalIcon className="size-3" />
+            <GitCommitHorizontalIcon className="size-4" />
             {shortSha(face.commitSha)}
           </span>
           {titleAs === "h1" ? (
@@ -106,12 +107,12 @@ export function RepoCard({
         <p className="flex flex-wrap items-center gap-3 text-xs text-[var(--mute)]">
           {face.commitAuthor ? (
             <span className="inline-flex min-w-0 items-center gap-1">
-              <UserIcon className="size-3 shrink-0" />
+              <UserIcon className="size-4 shrink-0" />
               <span className="truncate">{face.commitAuthor}</span>
             </span>
           ) : null}
           <span className="inline-flex shrink-0 items-center gap-1">
-            <ClockIcon className="size-3" />
+            <ClockIcon className="size-4" />
             {formatWhen(face.commitAt ?? project.last_deployed_at ?? project.updated_at)}
           </span>
         </p>

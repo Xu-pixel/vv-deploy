@@ -1,3 +1,4 @@
+import { Brand } from "@/components/brand";
 import { redirect } from "next/navigation";
 import { CopyButton } from "@/components/copy-button";
 import { Button } from "@/components/ui/button";
@@ -13,9 +14,10 @@ export default async function SetupPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-full w-full max-w-lg flex-col justify-center px-6 py-24">
-      <p className="text-sm text-[var(--mute)]">第一次启动</p>
-      <h1 className="mt-4 text-3xl tracking-tight">保存这把 Admin 密钥</h1>
+    <main className="auth-page mx-auto flex min-h-full w-full max-w-lg flex-col justify-center px-6 py-24">
+      <p className="brand"><Brand /></p>
+      <p className="mt-6 text-sm text-[var(--mute)]">首次设置</p>
+      <h1 className="mt-4 text-3xl tracking-tight">保存管理员密钥</h1>
       <p className="mt-3 text-sm leading-7 text-[var(--mute)]">
         只显示这一次（直到首次登录）。忘记了用仓库里的重置脚本改 config.json。
       </p>

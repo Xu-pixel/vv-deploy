@@ -49,7 +49,7 @@ export function HomeProjects({
     <>
       <div className="workspace-intro">
         <h1>项目工作台</h1>
-        <p>连接仓库，部署应用。在这里掌握每个项目的进展。</p>
+        <p>查看运行状态、最近提交与部署记录</p>
       </div>
       <div className="project-toolbar">
         <p className="eyebrow" aria-live="polite">全部项目 · {filtered.length} / {projects.length}</p>
@@ -93,8 +93,9 @@ export function HomeProjects({
                     face={face}
                     linkHost={false}
                     iconUrl={iconById[project.id]}
-                    trailing={<div className="w-24"><SkeletonSwap ready={runtimeById !== null} reserve={22} lines={1} label="加载状态"><StatusDot status={runtimeById?.[project.id] ?? project.status} />{runtimeById && !runtimeById[project.id] && <span className="text-xs text-muted-foreground">待更新</span>}</SkeletonSwap></div>}
+
                   />
+                  <div className="project-card-status"><div className="w-32"><SkeletonSwap ready={runtimeById !== null} reserve={20} lines={1} label="加载状态"><StatusDot status={runtimeById?.[project.id] ?? project.status} />{runtimeById && !runtimeById[project.id] && <span className="text-xs text-muted-foreground">待更新</span>}</SkeletonSwap></div></div>
                 </Link>
               </li>
             );

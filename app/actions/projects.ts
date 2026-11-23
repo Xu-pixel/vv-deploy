@@ -15,7 +15,7 @@ import {
   syncReposFromDisk,
   updateProject,
 } from "@/lib/db/projects";
-import { beginJob, cancelJob, isBusy, jobAlive, runClone, runDeploy, runStop } from "@/lib/deploy";
+import { beginJob, cancelJob, isBusy, jobAlive, observedRuntime, runClone, runDeploy, runStop } from "@/lib/deploy";
 import { composeDestroy } from "@/lib/docker";
 import { setProgressLine } from "@/lib/progress";
 import { listRemoteBranches, parseBranch } from "@/lib/git";
@@ -129,13 +129,17 @@ export async function stopProjectAction(
   const id = String(formData.get("id") ?? "");
   const project = await requireProjectAccess(id);
   try {
-    if (isBusy(project.status)) {
+    if (isBusy(project.status) || jobAlive(id)) {
       cancelJob(id);
       revalidatePath(`/app/${id}`);
       revalidatePath("/");
       return {
         ok: project.status === "cloning" ? "已停止克隆" : "已取消部署",
       };
+    }
+    const live = await observedRuntime(project);
+    if (live.status !== "running" && live.containers.length === 0) {
+      return { error: "当前没有运行中的服务或部署任务" };
     }
     await runStop(id);
     revalidatePath(`/app/${id}`);
@@ -171,7 +175,7 @@ export async function peekRemoteBranchesAction(
 
 export async function saveProjectSettingsAction(
   formData: FormData,
-): Promise<{ error?: string }> {
+): Promise<{ error?: string; ok?: string }> {
   const id = String(formData.get("id") ?? "");
   const project = await requireProjectAccess(id);
   if (isBusy(project.status)) return { error: "正在拉取或部署，稍后再改设置" };
@@ -180,7 +184,7 @@ export async function saveProjectSettingsAction(
   updateProject(id, { branch });
   revalidatePath(`/app/${id}`);
   revalidatePath("/");
-  return {};
+  return { ok: `已切换分支为 ${branch}` };
 }
 
 export async function saveProjectEnvAction(
