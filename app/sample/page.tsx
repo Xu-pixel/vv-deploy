@@ -83,7 +83,7 @@ export default async function SampleComposePage() {
             Compose 部署规范与 Agent Skill
           </h1>
           <p className="mt-2 text-sm leading-7 text-[var(--mute)]">
-            直接把 <span className="font-mono text-[var(--ink)]">/skill.md</span> 链接发给项目开发者或 AI 编程助手，即可按{" "}
+            直接把 <span className="font-mono text-[var(--ink)]">/skill.md</span> 链接发给项目开发者或 AI 编程助手，代码仓库需先放到<span className="font-medium text-[var(--ink)]">组内 Gitee</span>，即可按{" "}
             <span className="font-mono text-[var(--ink)]">xxx.app.shennong.cc</span> 规范自动编写并核对{" "}
             <span className="font-mono text-[var(--ink)]">docker-compose.deploy.yml</span>。
           </p>

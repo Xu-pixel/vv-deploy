@@ -1,5 +1,7 @@
 # 怎样写 `docker-compose.deploy.yml`
 
+> **前置要求**：代码仓库必须托管在**组内 Gitee** 上（使用 SSH 地址接入）；其他平台或个人私有仓库无法直接拉取部署。
+
 仓库根目录放 `docker-compose.deploy.yml`（也认 `.yaml`）。两份都在时，面板只用 `.yaml`。普通的 `docker-compose.yml` 不会被部署。
 
 面板不改这份文件。
@@ -148,6 +150,7 @@ networks:
 
 ## 上线前核对
 
+0. **仓库托管**：代码已推送到**组内 Gitee** 仓库（首次部署需先将组内 Gitee SSH 地址交给管理员在面板接入并获取 `/app/<id>` 维护链接）。
 1. 文件在仓库根目录，文件名是 `docker-compose.deploy.yml` 或 `docker-compose.deploy.yaml`。
 2. 对外服务的镜像名就是面板标题，`Host` 必须配置为 `xxx.app.shennong.cc` 格式（如 `myapp.app.shennong.cc`）。同一个路由已经配了 HTTPS：入口含 `websecure`，`tls=true`，证书解析器是 `letsencrypt`。
 3. 网络是外部网络 `dokploy-network`，标签里的 `traefik.docker.network` 也是这个名字。
