@@ -1,10 +1,10 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { AdminBar } from "@/components/admin-bar";
 import { Brand } from "@/components/brand";
 import { SampleComposeView, type ComposeSnippet } from "@/components/sample-compose-view";
 import { isAdmin } from "@/lib/auth";
+import { buildDeploySkillMarkdown, readDeployDoc } from "@/lib/deploy-skill";
 
 export const dynamic = "force-dynamic";
 
@@ -35,11 +35,18 @@ function extractComposeSnippets(markdown: string): ComposeSnippet[] {
   return snippets;
 }
 
+async function resolveOrigin(): Promise<string> {
+  const h = await headers();
+  const host = h.get("x-forwarded-host")?.split(",")[0]?.trim() || h.get("host")?.trim();
+  const proto = h.get("x-forwarded-proto")?.split(",")[0]?.trim() || "http";
+  return host ? `${proto}://${host}` : "";
+}
+
 export default async function SampleComposePage() {
-  const admin = await isAdmin();
-  const docPath = join(process.cwd(), "docs", "docker-compose.deploy.md");
-  const markdown = readFileSync(docPath, "utf8");
-  const snippets = extractComposeSnippets(markdown);
+  const [admin, origin] = await Promise.all([isAdmin(), resolveOrigin()]);
+  const docMarkdown = readDeployDoc();
+  const skillMarkdown = buildDeploySkillMarkdown(docMarkdown);
+  const snippets = extractComposeSnippets(docMarkdown);
 
   return (
     <div className="flex flex-1 flex-col">
@@ -51,7 +58,7 @@ export default async function SampleComposePage() {
             <Link href="/" className="brand" aria-label="vvDeploy 首页">
               <Brand />
             </Link>
-            <span className="header-caption">部署规范与示例</span>
+            <span className="header-caption">部署规范与 Agent Skill</span>
           </div>
           <nav className="flex items-center gap-4" aria-label="快捷操作">
             <Link
@@ -73,16 +80,21 @@ export default async function SampleComposePage() {
       >
         <div className={admin ? "mt-2" : "mt-4"}>
           <h1 className="text-2xl font-medium tracking-tight text-[var(--ink)]">
-            Compose 部署规范与示例
+            Compose 部署规范与 Agent Skill
           </h1>
           <p className="mt-2 text-sm leading-7 text-[var(--mute)]">
-            一键复制 <span className="font-mono text-[var(--ink)]">docker-compose.deploy.md</span> 完整说明或标准{" "}
-            <span className="font-mono text-[var(--ink)]">docker-compose.deploy.yml</span> 模板，域名统一使用{" "}
-            <span className="font-mono text-[var(--ink)]">xxx.app.shennong.cc</span>。
+            直接把 <span className="font-mono text-[var(--ink)]">/skill.md</span> 链接发给项目开发者或 AI 编程助手，即可按{" "}
+            <span className="font-mono text-[var(--ink)]">xxx.app.shennong.cc</span> 规范自动编写并核对{" "}
+            <span className="font-mono text-[var(--ink)]">docker-compose.deploy.yml</span>。
           </p>
         </div>
 
-        <SampleComposeView markdown={markdown} snippets={snippets} />
+        <SampleComposeView
+          initialOrigin={origin}
+          skillMarkdown={skillMarkdown}
+          docMarkdown={docMarkdown}
+          snippets={snippets}
+        />
       </main>
     </div>
   );
